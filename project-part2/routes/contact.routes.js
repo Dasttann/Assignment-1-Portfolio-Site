@@ -1,0 +1,1 @@
+const express=require('express');const c=require('../controllers/contact.controller');const {auth,adminOnly}=require('../middleware/auth');const r=express.Router();r.post('/',c.create);r.get('/',auth,adminOnly,c.list);r.get('/:id',auth,adminOnly,c.get);r.put('/:id',auth,adminOnly,c.update);r.delete('/:id',auth,adminOnly,c.remove);module.exports=r;

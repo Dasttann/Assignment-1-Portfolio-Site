@@ -1,0 +1,44 @@
+name: PortfolioForge Project Part 2 CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project-part2
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/portfolioforge_ci
+      JWT_SECRET: ci-only-secret-not-for-production-123456789
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: CiOnlyPassword123!
+      CYPRESS_ADMIN_EMAIL: admin@example.com
+      CYPRESS_ADMIN_PASSWORD: CiOnlyPassword123!
+      SEED_PORTFOLIO: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+      - run: |
+          npm start > server.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://localhost:8080/api/health && exit 0; sleep 2; done
+          cat server.log; exit 1
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cypress-evidence
+          path: |
+            project-part2/cypress/videos
+            project-part2/cypress/screenshots
+            project-part2/server.log

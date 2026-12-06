@@ -1,0 +1,2 @@
+const API=import.meta.env?.VITE_API_URL||'/api';
+export async function request(path,{method='GET',token,body}={}){const headers={};if(body)headers['Content-Type']='application/json';if(token)headers.Authorization=`Bearer ${token}`;const response=await fetch(API+path,{method,headers,body:body?JSON.stringify(body):undefined});const data=await response.json();if(!response.ok)throw Error(data.message||`HTTP ${response.status}`);return data;}

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: portfolioforge
+    runtime: node
+    rootDir: project-part2
+    plan: free
+    buildCommand: CYPRESS_INSTALL_BINARY=0 npm install --no-audit --no-fund && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SEED_PORTFOLIO
+        value: 'true'
