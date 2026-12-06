@@ -1,0 +1,3 @@
+const jwt=require('jsonwebtoken');const User=require('../models/User');
+async function auth(req,res,next){const h=req.header('Authorization')||'';if(!h.startsWith('Bearer '))return res.status(401).json({message:'Authorization token required'});try{const claims=jwt.verify(h.slice(7),process.env.JWT_SECRET);const u=await User.findById(claims.id).select('role');if(!u)return res.status(401).json({message:'Account unavailable'});req.user={id:String(u._id),role:u.role};next();}catch(e){res.status(401).json({message:'Invalid or expired token'});}}
+function adminOnly(req,res,next){if(req.user?.role!=='admin')return res.status(403).json({message:'Admin role required'});next();}module.exports={auth,adminOnly};
