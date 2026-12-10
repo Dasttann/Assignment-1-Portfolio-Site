@@ -1,0 +1,29 @@
+name: Assignment 4 live deployment evidence
+on:
+  push:
+    branches: [assignment4-release, main]
+    paths:
+      - 'project-part2/**'
+      - '.github/workflows/assignment4-live.yml'
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          mkdir -p live-evidence-runner
+          cp project-part2/scripts/capture-live.mjs live-evidence-runner/
+          cd live-evidence-runner
+          npm install --no-audit --no-fund playwright-core
+          node capture-live.mjs
+        env:
+          EXPECTED_RELEASE: ${{ github.ref_name == 'main' && 'after' || 'before' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assignment4-live-evidence
+          path: live-evidence-runner/evidence/
